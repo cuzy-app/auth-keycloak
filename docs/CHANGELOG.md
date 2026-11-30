@@ -1,6 +1,11 @@
 Changelog
 =========
 
+1.6.7 (November 30, 2026)
+--------------------
+- Fix: The Keycloak API was considered connected (also on the module configuration page) when Keycloak refused the realm request, e.g. with HTTP 401
+- Enh: Keycloak API error logs include the HTTP status, the request method and path, and Keycloak's reason for an authentication error (`WWW-Authenticate` header)
+
 1.6.6 (November 25, 2026)
 ------------------
 **Security fix – please update.** With versions 1.6.0 to 1.6.5 (HumHub 1.19), a user signing in with Keycloak for the first time could land in another user's account, at each sign-in. This happened when their Keycloak user ID started with digits (e.g. `8c08488d-…`) and the HumHub account with that number as ID (here `8`) was a Keycloak account. If the "update email / username from Keycloak" options were enabled, the email or username of that account was replaced by the new user's.
