@@ -105,6 +105,7 @@ $requirements = file_exists($requirementsFile) ? (include $module->basePath . '/
             ) ?>
         <?php endif; ?>
 
+        <?= $form->field($model, 'apiClientId') ?>
         <?= $form->field($model, 'apiUsername') ?>
         <?php // Same masking as the client secret above (see ConfigController::actionIndex()). ?>
         <?= $form->field($model, 'apiPassword')->textInput(['type' => 'password', 'autocomplete' => 'new-password']) ?>

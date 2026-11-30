@@ -28,6 +28,7 @@ A new button "Keycloak" (which can be renamed) will appear on the login page.
 - PHP extensions: `MBString`, `JSON` and `BCMath` or `GMP`
 - Depending on the algorithms you're using, other PHP extensions may be required (e.g. OpenSSL, Sodium). Full details: https://web-token.spomky-labs.com/introduction/pre-requisite
 - For users' groups and email synchronization: on Keycloak, users attributes must be writable (it can be tested by changing the email address of a user on Keycloak administration).
+- For the features requiring the API (advanced settings): an admin user in the realm of the module. HumHub gets its API token with this user's credentials and Keycloak's `admin-cli` client (created by Keycloak in every realm, with "Direct access grants" enabled by default). If you use another client, enable "Direct access grants" on it and add the `kc-admin-api` client scope to its default client scopes (required by recent Keycloak versions).
 
 ## Configuration
 

@@ -1,6 +1,10 @@
 Changelog
 =========
 
+1.6.8 (November 30, 2026)
+--------------------
+- Fix: Recent Keycloak versions refused the API requests (HTTP 401), because the API token was requested with the sign-in client, which does not have the `kc-admin-api` client scope. The API token is now requested with Keycloak's `admin-cli` client by default, which can be changed with the new "Keycloak API client ID" setting
+
 1.6.7 (November 30, 2026)
 --------------------
 - Fix: The Keycloak API was considered connected (also on the module configuration page) when Keycloak refused the realm request, e.g. with HTTP 401

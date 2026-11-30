@@ -291,8 +291,9 @@ class KeycloakApi extends Component
         $tokenStorage = new RuntimeTokenStorage();
         $this->api = KeycloakClient::factory([
             'realm' => $config->realm,
-            'client_id' => $config->clientId,
-            'client_secret' => $config->clientSecret,
+            'client_id' => $config->apiClientId,
+            // The secret belongs to the sign-in client: only send it when that client is also the API client
+            'client_secret' => $config->apiClientId === $config->clientId ? $config->clientSecret : null,
             'username' => $config->apiUsername,
             'password' => $config->apiPassword,
             'baseUri' => $config->baseUrl . '/',
