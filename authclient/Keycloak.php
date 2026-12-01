@@ -342,7 +342,7 @@ class Keycloak extends OpenIdConnect
         /** @var Module $module */
         $module = Yii::$app->getModule('auth-keycloak');
         if (
-            $module->settings->get('trustOnlyVerifiedEmail')
+            $module->settings->get('trustOnlyVerifiedEmail', true)
             && !filter_var($attributes['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)
         ) {
             unset($attributes['email']);

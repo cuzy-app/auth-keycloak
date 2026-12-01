@@ -1,6 +1,10 @@
 Changelog
 =========
 
+1.7.0 (Unreleased)
+------------------
+- Fix: The "Use the email sent by Keycloak only if it is verified on Keycloak" setting is now enabled by default, as an unverified email could be used to sign in to an existing HumHub account with the same email. Already configured installs keep their current behaviour (the previous value is stored by a migration)
+
 1.6.8 (November 30, 2026)
 --------------------
 - Fix: Recent Keycloak versions refused the API requests (HTTP 401), because the API token was requested with the sign-in client, which does not have the `kc-admin-api` client scope. The API token is now requested with Keycloak's `admin-cli` client by default, which can be changed with the new "Keycloak API client ID" setting

@@ -93,7 +93,7 @@ class ConfigureForm extends Model
     /**
      * @var bool
      */
-    public $trustOnlyVerifiedEmail = false;
+    public $trustOnlyVerifiedEmail = true;
     /**
      * @var bool
      */

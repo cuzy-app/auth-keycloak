@@ -81,6 +81,7 @@ class KeycloakUserLookupTest extends HumHubDbTestCase
         $client->setUserAttributes([
             'sub' => $sub,
             'email' => $email,
+            'email_verified' => true, // Keycloak sends it; the unverified emails are ignored by default
             'preferred_username' => 'newkeycloakuser',
             'given_name' => 'New',
             'family_name' => 'User',
