@@ -392,7 +392,9 @@ class KeycloakApi extends Component
             'id' => $userAuth->source_id,
             'value' => $newPassword,
         ]);
-        return $this->hasError($result, 'Error saving user\'s new password on Keycloak for user ID: ' . $user->id, true, 'Invalid password')
+        // A password refused by the realm's password policy is a user input error, not to be logged.
+        // Its error key (e.g. `invalidPasswordMinDigitsMessage`) is matched, as its description is translated
+        return $this->hasError($result, 'Error saving user\'s new password on Keycloak for user ID: ' . $user->id, true, 'invalidPassword')
             ? $result['error_description'] ?? false
             : true;
     }

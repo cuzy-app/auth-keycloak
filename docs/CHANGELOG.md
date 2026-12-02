@@ -1,6 +1,10 @@
 Changelog
 =========
 
+1.7.1 (Unreleased)
+------------------
+- Fix: A new password refused by Keycloak's password policy (account settings page) was logged as an error when Keycloak's messages were not in English
+
 1.7.0 (December 1, 2026)
 ------------------------
 - Fix: The "Use the email sent by Keycloak only if it is verified on Keycloak" setting is now enabled by default, as an unverified email could be used to sign in to an existing HumHub account with the same email. Already configured installs keep their current behaviour (the previous value is stored by a migration)
