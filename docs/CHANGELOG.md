@@ -1,8 +1,8 @@
 Changelog
 =========
 
-1.7.1 (Unreleased)
-------------------
+1.7.1 (December 2, 2026)
+------------------------
 - Fix: A new password refused by Keycloak's password policy (account settings page) was logged as an error when Keycloak's messages were not in English
 
 1.7.0 (December 1, 2026)
