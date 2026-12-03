@@ -12,6 +12,7 @@ namespace humhub\modules\authKeycloak\controllers;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\authKeycloak\components\KeycloakApi;
 use humhub\modules\authKeycloak\models\ConfigureForm;
+use humhub\modules\user\components\SudoFilter;
 use Yii;
 
 /**
@@ -19,6 +20,29 @@ use Yii;
  */
 class ConfigController extends Controller
 {
+    /**
+     * @inheritdoc
+     */
+    public function behaviors()
+    {
+        // Replacing a secret asks for the sudo mode confirmation (own key: the `sudo` filter of the parent may
+        // already protect the whole administration)
+        return array_merge(parent::behaviors(), [
+            'sudoSecrets' => [
+                'class' => SudoFilter::class,
+                'only' => ['index'],
+                'when' => function () {
+                    $model = new ConfigureForm();
+                    $storedClientSecret = $model->clientSecret;
+                    $storedApiPassword = $model->apiPassword;
+
+                    return $model->load(Yii::$app->request->post())
+                        && $model->changesSecrets($storedClientSecret, $storedApiPassword);
+                },
+            ],
+        ]);
+    }
+
     /**
      * Render admin only page
      *

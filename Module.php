@@ -17,7 +17,7 @@ class Module extends BaseModule
     /**
      * @var string defines the icon
      */
-    public $icon = 'sign-in';
+    public $icon = 'login';
 
     /**
      * @var bool When connecting to Keycloak API, check if SSL certificate is valid
@@ -42,7 +42,7 @@ class Module extends BaseModule
      * per the `updateHumhubEmailFromBrokerEmail` / `updateHumhubUsernameFromBrokerUsername`
      * settings, password tab hidden, etc.).
      *
-     * Set to false in `protected/config/common.php` to opt out — Keycloak users
+     * Set to false in `config/common.php` to opt out — Keycloak users
      * then fall back to `LocalUserSource`. See `docs/CHANGELOG.md` 1.6.0 for the
      * trade-offs.
      *

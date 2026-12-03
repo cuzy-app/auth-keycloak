@@ -187,6 +187,23 @@ class ConfigureForm extends Model
     }
 
     /**
+     * Whether a submitted secret (the client secret, the API admin password) replaces or deletes the stored one,
+     * which asks for the sudo mode confirmation (see ConfigController::behaviors())
+     *
+     * @since 2.0.0
+     */
+    public function changesSecrets(?string $storedClientSecret, ?string $storedApiPassword): bool
+    {
+        foreach ([[$this->clientSecret, $storedClientSecret], [$this->apiPassword, $storedApiPassword]] as [$submitted, $stored]) {
+            if ($submitted !== self::SECRET_PLACEHOLDER && (string)$submitted !== (string)$stored) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @inheritdoc
      */
     public function init()
@@ -264,7 +281,7 @@ class ConfigureForm extends Model
             'realm' => Yii::t('AuthKeycloakModule.base', 'Called {nameInEnglish} in english', ['nameInEnglish' => '“Realm”']),
             'baseUrl' => 'Depending on your configuration: https://idp-domain.tdl or https://idp-domain.tdl/auth',
             'usernameMapper' => Yii::t('AuthKeycloakModule.base', '`preferred_username` (to use Keycloak username), `sub` (to use Keycloak ID) or other custom Token Claim Name'),
-            'title' => Yii::t('AuthKeycloakModule.base', 'If you set a custom title, it will not be translated to the user\'s language unless you have a custom translation file in the protected/config folder. Leave blank to set default title.'),
+            'title' => Yii::t('AuthKeycloakModule.base', 'If you set a custom title, it will not be translated to the user\'s language unless you have a custom translation file in the config folder. Leave blank to set default title.'),
             'hideRegistrationUsernameField' => Yii::t('AuthKeycloakModule.base', 'If the username sent by Keycloak is the user\'s email, it is replaced by a username auto-generated from the first and last name (CamelCase formatted)'),
             'hideAdminUserEditPassword' => Yii::t('AuthKeycloakModule.base', 'For administrators allowed to manage users'),
             'trustOnlyVerifiedEmail' => Yii::t('AuthKeycloakModule.base', 'If enabled, an email that is not verified on Keycloak is ignored when signing in: it is not used to sign in to an existing HumHub account with the same email, to create a HumHub account (if an email is required, signing in fails until the email is verified on Keycloak), or to update the HumHub email. Users already connected with Keycloak can still sign in. Keycloak must send the {emailVerifiedClaim} claim (it does by default). If disabled, the email sent by Keycloak is always trusted: if Keycloak allows setting an email without verifying it (e.g. self-registration without email verification), anyone can sign in to a HumHub account by using its email on Keycloak.', ['emailVerifiedClaim' => '`email_verified`']),

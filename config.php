@@ -17,7 +17,7 @@ use humhub\modules\user\models\Group;
 use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
 use humhub\modules\user\source\UserSourceCollection;
-use humhub\modules\user\widgets\AccountProfileMenu;
+use humhub\modules\user\widgets\security\SecurityLoginSections;
 use yii\web\User as UserComponent;
 
 /** @noinspection MissedFieldInspection */
@@ -112,9 +112,9 @@ return [
             'callback' => [Events::class, 'onAuthAfterUpdate'],
         ],
         [
-            'class' => AccountProfileMenu::class,
-            'event' => AccountProfileMenu::EVENT_INIT,
-            'callback' => [Events::class, 'onAccountProfileMenuInit'],
+            'class' => SecurityLoginSections::class,
+            'event' => SecurityLoginSections::EVENT_INIT,
+            'callback' => [Events::class, 'onSecurityLoginSectionsInit'],
         ],
         [
             'class' => UserSourceCollection::class,

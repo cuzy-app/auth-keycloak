@@ -1,6 +1,11 @@
 Changelog
 =========
 
+2.0.0 (Unreleased)
+------------------
+- Enh: Compatibility with HumHub 1.20: the "Change password on Keycloak" form is a section of the account's "Security & Privacy" › "Login" tab (instead of a tab of the profile settings) and asks for the sudo mode confirmation, replacing the client secret or the API admin password in the configuration asks for the sudo mode confirmation, the configuration page uses a content card, Tabler icon on the sign-in button
+- Chg: Minimum HumHub version is 1.20
+
 1.7.1 (December 2, 2026)
 ------------------------
 - Fix: A new password refused by Keycloak's password policy (account settings page) was logged as an error when Keycloak's messages were not in English

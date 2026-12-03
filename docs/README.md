@@ -8,7 +8,7 @@ A new button "Keycloak" (which can be renamed) will appear on the login page.
 
 - OpenID Connect
 - Keycloak Back-channel logout (1)
-- Possibility to add a page in account settings allowing users to change their Keycloak password
+- Possibility to add a section in the account security settings ("Security & Privacy" › "Login") allowing users to change their Keycloak password
 - Users' groups and email synchronization between Keycloak and HumHub in both directions (2):
     - HumHub to Keycloak sync is done in real time
     - Keycloak to HumHub sync is done once a day

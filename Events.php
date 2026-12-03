@@ -11,7 +11,6 @@ namespace humhub\modules\authKeycloak;
 
 use humhub\commands\CronController;
 use humhub\compat\HForm;
-use humhub\helpers\ControllerHelper;
 use humhub\libs\ParameterEvent;
 use humhub\modules\admin\models\forms\UserEditForm;
 use humhub\modules\authKeycloak\authclient\Keycloak;
@@ -23,7 +22,7 @@ use humhub\modules\authKeycloak\jobs\UpdateUserEmail;
 use humhub\modules\authKeycloak\jobs\UpdateUserUsername;
 use humhub\modules\authKeycloak\models\ConfigureForm;
 use humhub\modules\authKeycloak\source\KeycloakUserSource;
-use humhub\modules\ui\menu\MenuLink;
+use humhub\modules\authKeycloak\widgets\ChangePasswordSection;
 use humhub\modules\user\authclient\Collection;
 use humhub\modules\user\events\UserEvent;
 use humhub\modules\user\models\Auth;
@@ -31,7 +30,7 @@ use humhub\modules\user\models\forms\Registration;
 use humhub\modules\user\models\Group;
 use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
-use humhub\modules\user\widgets\AccountProfileMenu;
+use humhub\modules\user\widgets\security\SecurityLoginSections;
 use Throwable;
 use Yii;
 use yii\base\Event;
@@ -486,41 +485,16 @@ class Events
     }
 
     /**
+     * Adds the "Change password on Keycloak" section to the account's "Security & Privacy" › "Login" tab
+     * (the section shows itself only to the users signing in with Keycloak, see ChangePasswordSection::isVisible())
      * @param Event $event
      * @return void
      */
-    public static function onAccountProfileMenuInit(Event $event)
+    public static function onSecurityLoginSectionsInit(Event $event)
     {
-        /** @var Module $module */
-        $module = Yii::$app->getModule('auth-keycloak');
-        if (!$module?->isEnabled) {
-            return;
-        }
-        $settings = $module->settings;
-        if (
-            Yii::$app->user->isGuest
-            || !$settings->get('addChangePasswordFormToAccount')
-        ) {
-            return;
-        }
+        /** @var SecurityLoginSections $stack */
+        $stack = $event->sender;
 
-        $keycloakApi = new KeycloakApi();
-        if (
-            !$keycloakApi->isConnected()
-            || $keycloakApi->getUserAuth(Yii::$app->user->id) === null
-        ) {
-            return;
-        }
-
-        /** @var AccountProfileMenu $menu */
-        $menu = $event->sender;
-
-        $menu->addEntry(new MenuLink([
-            'label' => Yii::t('AuthKeycloakModule.base', 'Change password on {keycloakRealmDisplayName}', ['keycloakRealmDisplayName' => $keycloakApi->realm['displayName'] ?? '']),
-            'url' => ['/auth-keycloak/user/change-password'],
-            'sortOrder' => 410,
-            'isActive' => ControllerHelper::isActivePath('auth-keycloak', 'user', 'change-password'),
-            'isVisible' => true,
-        ]));
+        $stack->addWidget(ChangePasswordSection::class, [], ['sortOrder' => 110]);
     }
 }

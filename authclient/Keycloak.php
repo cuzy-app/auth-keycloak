@@ -298,7 +298,7 @@ class Keycloak extends OpenIdConnect
     protected function defaultViewOptions()
     {
         return [
-            'cssIcon' => 'fa fa-sign-in',
+            'cssIcon' => 'ti ti-login',
             'buttonBackgroundColor' => '#e0492f',
         ];
     }

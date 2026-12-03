@@ -10,13 +10,35 @@
 namespace humhub\modules\authKeycloak\controllers;
 
 use humhub\modules\authKeycloak\components\KeycloakApi;
+use humhub\modules\authKeycloak\widgets\ChangePasswordSection;
 use humhub\modules\user\components\BaseAccountController;
+use humhub\modules\user\components\SudoFilter;
 use Yii;
+use yii\web\ForbiddenHttpException;
+use yii\web\Response;
 
+/**
+ * Changes the user's password on Keycloak, from the section of the account's "Security & Privacy" › "Login" tab
+ * (see ChangePasswordSection)
+ */
 class UserController extends BaseAccountController
 {
-    public function actionChangePassword()
+    /**
+     * @inheritdoc
+     */
+    public function behaviors()
     {
+        return array_merge(parent::behaviors(), [
+            'sudo' => ['class' => SudoFilter::class, 'only' => ['change-password']],
+        ]);
+    }
+
+    public function actionChangePassword(): Response
+    {
+        if (!(new ChangePasswordSection())->isVisible()) {
+            throw new ForbiddenHttpException();
+        }
+
         if (
             ($post = Yii::$app->request->post())
             && ($newPassword = $post['newPassword'] ?? null)
@@ -35,6 +57,6 @@ class UserController extends BaseAccountController
             }
         }
 
-        return $this->render('change-password', []);
+        return $this->redirect(['/user/security/login']);
     }
 }
