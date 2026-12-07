@@ -31,12 +31,8 @@ class m260515_120000_backfill_user_source extends Migration
 
     public function safeDown()
     {
-        $this->execute(
-            'UPDATE {{%user}} SET user_source = :local WHERE user_source = :source',
-            [
-                ':source' => Keycloak::DEFAULT_NAME,
-                ':local' => 'local',
-            ],
-        );
+        echo "m260515_120000_backfill_user_source cannot be reverted.\n";
+
+        return false;
     }
 }

@@ -18,6 +18,8 @@ class m261125_120000_rename_user_source extends Migration
 
     public function safeDown()
     {
-        $this->update('{{%user}}', ['user_source' => 'Keycloak'], ['user_source' => 'keycloak_source']);
+        echo "m261125_120000_rename_user_source cannot be reverted.\n";
+
+        return false;
     }
 }

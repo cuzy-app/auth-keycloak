@@ -22,6 +22,8 @@ class m261108_100000_add_keycloak_sid_index extends Migration
      */
     public function safeDown()
     {
-        $this->safeDropIndex('idx-user_auth-keycloak_sid', '{{%user_auth}}');
+        echo "m261108_100000_add_keycloak_sid_index cannot be reverted.\n";
+
+        return false;
     }
 }

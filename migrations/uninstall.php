@@ -8,6 +8,7 @@ class uninstall extends Migration
     {
         $this->safeDropColumn('{{%group}}', 'keycloak_id');
         $this->safeDropIndex('idx-user_auth-keycloak_sid', '{{%user_auth}}');
+        $this->safeDropColumn('{{%user_auth}}', 'keycloak_sid');
     }
 
     public function down()

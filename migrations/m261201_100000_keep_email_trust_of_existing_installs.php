@@ -37,7 +37,8 @@ class m261201_100000_keep_email_trust_of_existing_installs extends Migration
 
     public function safeDown()
     {
-        echo self::class . " does not support migration down.\n";
+        echo "m261201_100000_keep_email_trust_of_existing_installs cannot be reverted.\n";
+
         return false;
     }
 }
