@@ -21,7 +21,7 @@ class AuthKeycloak extends Auth
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return array_merge(parent::rules(), [
             [['keycloak_sid'], 'string', 'max' => 36],
