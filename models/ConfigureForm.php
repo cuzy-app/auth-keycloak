@@ -389,7 +389,7 @@ class ConfigureForm extends Model
             'updatedBrokerUsernameFromHumhubUsername' => Yii::t('AuthKeycloakModule.base', 'Update user\'s username on Keycloak when changed on HumHub'),
             'updateHumhubEmailFromBrokerEmail' => Yii::t('AuthKeycloakModule.base', 'Update user\'s email on HumHub when changed on Keycloak'),
             'updatedBrokerEmailFromHumhubEmail' => Yii::t('AuthKeycloakModule.base', 'Update user\'s email on Keycloak when changed on HumHub'),
-            'addChangePasswordFormToAccount' => Yii::t('AuthKeycloakModule.base', 'Add a page in account settings allowing users to change their Keycloak password'),
+            'addChangePasswordFormToAccount' => Yii::t('AuthKeycloakModule.base', 'Add a section in the account security settings allowing users to change their Keycloak password'),
             'disableKeycloakUserOnDelete' => Yii::t('AuthKeycloakModule.base', 'Deactivate user\'s account on Keycloak when deleted on HumHub'),
             'apiAuthMethod' => Yii::t('AuthKeycloakModule.base', 'Keycloak API authentication'),
             'apiClientId' => Yii::t('AuthKeycloakModule.base', 'Keycloak API client ID'),
@@ -480,7 +480,7 @@ class ConfigureForm extends Model
                 'MoreInformationHere' => Html::a(Yii::t('AuthKeycloakModule.base', 'More informations here.'), 'https://stackoverflow.com/a/65054444', ['target' => '_blank']),
             ]),
             'updatedBrokerUsernameFromHumhubUsername' => Yii::t('AuthKeycloakModule.base', 'Will only work if in Keycloak\'s realm settings "Email as username" is disabled and "Edit username" is enabled.'),
-            'addChangePasswordFormToAccount' => Yii::t('AuthKeycloakModule.base', 'Warning: this page does not ask for the current password (users signing in with Keycloak may not know it). Anyone with access to an open session of the user can therefore change the user\'s Keycloak password.'),
+            'addChangePasswordFormToAccount' => Yii::t('AuthKeycloakModule.base', 'Warning: this section does not ask for the current password (users signing in with Keycloak may not know it), and the sudo mode confirmation usually signs them in again through Keycloak without asking anything. Anyone with access to an open session of the user can therefore change the user\'s Keycloak password.'),
             'disableKeycloakUserOnDelete' => Yii::t('AuthKeycloakModule.base', 'The Keycloak account is disabled (not deleted) and its Keycloak sessions are removed. It can be re-enabled on Keycloak. The Keycloak API admin user is never disabled.'),
             'groupsSyncMode' => Yii::t('AuthKeycloakModule.base', 'Synchronizes the HumHub groups and subgroups, and their members, with the Keycloak groups having the same name. User accounts are not created or updated (see {syncUsers}). HumHub to Keycloak sync is done in real time. Keycloak to HumHub sync is done once a day, and for the signed-in user on each sign in. Keycloak groups deeper than the first level of subgroups are not synced.', [
                 'syncUsers' => '“' . Yii::t('AuthKeycloakModule.base', 'Fetch/Update users automatically') . '”',
