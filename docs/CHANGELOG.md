@@ -1,8 +1,8 @@
 Changelog
 =========
 
-1.8.0 (Unreleased)
-------------------
+1.8.0 (December 16, 2026)
+-------------------------
 - Enh: Users sync option: HumHub accounts created, updated and deactivated hourly from Keycloak
 - Enh: Users sync handles LDAP/AD user federations and never deactivates users on an incomplete list
 - Enh: Users sync can adopt existing accounts (local, LDAP…) linked to or sharing the email of a Keycloak user
