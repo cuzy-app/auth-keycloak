@@ -22,7 +22,7 @@ class TrustOnlyVerifiedEmailMigrationTest extends HumHubDbTestCase
     private function runMigration(): void
     {
         $name = 'm261201_100000_keep_email_trust_of_existing_installs';
-        require_once Yii::getAlias('@authkeycloak/migrations/' . $name . '.php');
+        require_once dirname(__DIR__, 3) . '/migrations/' . $name . '.php';
         /** @var Migration $migration */
         $migration = new $name(['db' => Yii::$app->db, 'compact' => true]);
         ob_start();
