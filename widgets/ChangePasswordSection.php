@@ -20,7 +20,7 @@ use Yii;
  * The "Change password on Keycloak" section of the account's "Security & Privacy" › "Login" tab,
  * when the setting `addChangePasswordFormToAccount` is enabled and the user signs in with Keycloak.
  *
- * @since 2.0.0
+ * @since 1.9.0
  */
 class ChangePasswordSection extends SecuritySection
 {

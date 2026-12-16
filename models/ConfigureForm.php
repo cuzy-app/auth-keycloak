@@ -311,7 +311,7 @@ class ConfigureForm extends Model
      * Whether a submitted secret (the client secret, the API admin password) replaces or deletes the stored one,
      * which asks for the sudo mode confirmation (see ConfigController::behaviors())
      *
-     * @since 2.0.0
+     * @since 1.9.0
      */
     public function changesSecrets(?string $storedClientSecret, ?string $storedApiPassword): bool
     {
