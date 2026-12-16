@@ -6,6 +6,27 @@ Changelog
 - Enh: Compatibility with HumHub 1.20: the "Change password on Keycloak" form is a section of the account's "Security & Privacy" › "Login" tab (instead of a tab of the profile settings) and asks for the sudo mode confirmation, replacing the client secret or the API admin password in the configuration asks for the sudo mode confirmation, the configuration page uses a content card, Tabler icon on the sign-in button
 - Chg: Minimum HumHub version is 1.20
 
+1.8.0 (December 16, 2026)
+-------------------------
+- Enh: Users sync option: HumHub accounts created, updated and deactivated hourly from Keycloak
+- Enh: Users sync handles LDAP/AD user federations and never deactivates users on an incomplete list
+- Enh: Users sync can adopt existing accounts (local, LDAP…) linked to or sharing the email of a Keycloak user
+- Enh: Attribute mapping setting: profile fields filled from Keycloak attributes, read-only on HumHub
+- Chg: The "Username mapper" setting becomes a `username=` line of the attribute mapping (migrated)
+- Enh: Keycloak API access with the client's service account, or with a read-only API user
+- Enh: Option to always sign in with Keycloak; the HumHub login form stays available with `?noKeycloak=1`
+- Enh: Other sign-in clients no longer overwrite the attributes managed by Keycloak (HumHub 1.19.4+)
+- Enh: A username already taken on HumHub gets a numeric suffix instead of failing the account creation
+- Enh: Groups sync supports subgroups and groups moved to another parent
+- Chg: Groups sync creates only groups with HumHub members, hidden in the directory and at registration
+- Chg: The "Synchronize groups and their members" setting is renamed "Groups sync"
+- Fix: Groups deleted on Keycloak are now deleted on HumHub (administrators and protected groups are unlinked)
+- Fix: Groups sync missed or removed members (first sync, unlinked groups, LDAP federations, Keycloak errors)
+- Fix: Groups sync linked same-named groups to one Keycloak group, and failed on a slow Keycloak
+- Fix: The "change password" page was reachable by URL when the option was disabled
+- Enh: Console commands `sync-users`, `sync-groups`, `list-users` and `show-user`
+- Enh: The settings page shows the number of Keycloak users on HumHub by status; sync failures are logged
+
 1.7.1 (December 2, 2026)
 ------------------------
 - Fix: A new password refused by Keycloak's password policy (account settings page) was logged as an error when Keycloak's messages were not in English

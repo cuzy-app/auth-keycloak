@@ -38,13 +38,21 @@ class KeycloakUserLookupTest extends HumHubDbTestCase
         parent::setUp();
 
         $settings = Yii::$app->getModule('auth-keycloak')->settings;
-        $settings->set('usernameMapper', 'preferred_username');
+        $settings->set('attributeMapping', 'username=preferred_username');
         // Managed attributes: a wrong login would overwrite the victim's email and username
         $settings->set('updateHumhubEmailFromBrokerEmail', true);
         $settings->set('updateHumhubUsernameFromBrokerUsername', true);
         UserSourceService::getCollection()->setUserSource(KeycloakUserSource::SOURCE_ID, ['class' => KeycloakUserSource::class]);
         Auth::deleteAll(['source' => Keycloak::DEFAULT_NAME]);
         static::logout();
+    }
+
+    protected function tearDown(): void
+    {
+        // The unit suite runs without transactions: restore what these tests change for the next test classes
+        Auth::deleteAll(['source' => Keycloak::DEFAULT_NAME]);
+        User::updateAll(['user_source' => 'local'], ['id' => self::VICTIM_ID]);
+        parent::tearDown();
     }
 
     /**

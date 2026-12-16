@@ -25,7 +25,7 @@ class UserSourceMigrationTest extends HumHubDbTestCase
 {
     private function migration(string $name): Migration
     {
-        require_once Yii::getAlias('@authkeycloak/migrations/' . $name . '.php');
+        require_once dirname(__DIR__, 3) . '/migrations/' . $name . '.php';
         return new $name(['db' => Yii::$app->db, 'compact' => true]);
     }
 
