@@ -111,7 +111,7 @@ class UsersSyncTest extends KeycloakTestCase
         KeycloakTestServer::request('DELETE', '/users/' . $keycloakUserId);
 
         // Keycloak reports more users than listed (e.g. user federation importing users while listing)
-        Yii::$container->set(KeycloakApi::class, new class () extends KeycloakApi {
+        Yii::$container->set(KeycloakApi::class, new class extends KeycloakApi {
             public function getUserCount(): ?int
             {
                 return 1000;
@@ -222,10 +222,10 @@ class UsersSyncTest extends KeycloakTestCase
         KeycloakTestServer::createUser(['username' => 'kc.api', 'email' => 'user1@example.com', 'firstName' => 'Api', 'lastName' => 'User']);
         // Service accounts (not listed by the Keycloak API): one linked to "User2", one having the email of "User3"
         $this->linkUser(User::findOne(['username' => 'User2']), 'service-account-linked');
-        Yii::$container->set(KeycloakApi::class, new class () extends KeycloakApi {
+        Yii::$container->set(KeycloakApi::class, new class extends KeycloakApi {
             public function getAllUsers(?bool &$isComplete = null, ?callable $onProgress = null): ?array
             {
-                $users = parent::getAllUsers($isComplete, $onProgress);
+                $users = parent::getAllUsers($isComplete, $onProgress) ?? [];
                 foreach (['linked' => 'sa@keycloak.test', 'email' => 'user3@example.com'] as $name => $email) {
                     $users[] = ['id' => 'service-account-' . $name, 'username' => 'service-account-' . $name, 'email' => $email, 'emailVerified' => true, 'enabled' => true, 'serviceAccountClientId' => $name];
                 }

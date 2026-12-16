@@ -63,6 +63,7 @@ On Keycloak, in the HumHub client:
 
 1. `Settings` tab -> `Capability config`: enable `Service accounts roles` (`Direct access grants` can stay disabled).
 2. `Service accounts roles` tab -> `Assign role` -> `Filter by clients`: assign the roles of the `realm-management` client (see [Roles](#roles) below).
+3. Keycloak 26.8.2 and later: `Client scopes` tab -> `Add client scope`: add `kc-admin-api` as `Default` (without it, the API refuses the tokens with HTTP 401).
 
 In the module configuration, under "Advanced settings requiring access to the Keycloak API":
 
@@ -82,7 +83,7 @@ On Keycloak:
 In the module configuration:
 
 - **Keycloak API authentication**: `Admin user (username and password)`
-- **Keycloak API client ID**: keep `admin-cli`. If you enter another client, enable `Direct access grants` on it and add the `kc-admin-api` client scope to its default client scopes (required by recent Keycloak versions). If it is the HumHub client, its client secret is used.
+- **Keycloak API client ID**: keep `admin-cli`. If you enter another client, enable `Direct access grants` on it and add the `kc-admin-api` client scope to its default client scopes (required by Keycloak 26.8.2 and later). If it is the HumHub client, its client secret is used.
 - **Keycloak API admin username** and **password**
 
 Note: if you use the HumHub client as API client, enabling `Direct access grants` on it allows any user of the realm to get tokens for this client with their username and password only, bypassing the second factor of the browser login. If this matters, prefer option A, or restrict this flow to the API user with a dedicated `Direct Grant Flow` in the client's `Advanced -> Authentication flow overrides`.
