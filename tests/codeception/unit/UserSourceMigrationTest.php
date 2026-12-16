@@ -52,7 +52,7 @@ class UserSourceMigrationTest extends HumHubDbTestCase
         $this->assertSame('local', $this->userSource(3));
     }
 
-    public function testRenameUpAndDown(): void
+    public function testRenameUpCannotBeReverted(): void
     {
         User::updateAll(['user_source' => 'Keycloak'], ['id' => 2]);
         $migration = $this->migration('m261125_120000_rename_user_source');
@@ -64,9 +64,9 @@ class UserSourceMigrationTest extends HumHubDbTestCase
         $this->assertSame('local', $this->userSource(3));
 
         ob_start();
-        $migration->safeDown();
+        $this->assertFalse($migration->safeDown());
         ob_end_clean();
-        $this->assertSame('Keycloak', $this->userSource(2));
+        $this->assertSame(KeycloakUserSource::SOURCE_ID, $this->userSource(2));
         $this->assertSame('local', $this->userSource(3));
     }
 }

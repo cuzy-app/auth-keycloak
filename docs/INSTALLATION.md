@@ -49,7 +49,7 @@ The following features need access to the Keycloak admin API:
 | Keycloak to HumHub groups sync | read |
 | HumHub to Keycloak groups sync | write |
 | Update username / email on Keycloak when changed on HumHub | write |
-| Change Keycloak password page in account settings | write |
+| Change Keycloak password section in the account security settings | write |
 | Deactivate the Keycloak account when the user is deleted on HumHub | write |
 | Remove the user's Keycloak sessions after logout | write |
 
@@ -128,7 +128,7 @@ The users sync (hourly) and the Keycloak to HumHub groups sync (daily) run as Hu
 
 ## Advanced module properties
 
-These properties can be set in `protected/config/common.php`:
+These properties can be set in `config/common.php`:
 
 ```php
 return [

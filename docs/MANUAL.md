@@ -151,7 +151,7 @@ If **The API user or service account has only read permissions** is enabled, the
 - **Remove user's Keycloak sessions after logout**: signing out from HumHub also signs the user out from Keycloak.
 - **Update user's username/email on Keycloak when changed on HumHub**: changes made on HumHub are sent to Keycloak.
   The username can only be updated if "Email as username" is disabled and "Edit username" is enabled in the Keycloak realm settings.
-- **Add a page in account settings allowing users to change their Keycloak password**: this page does not ask for the current password, so anyone with access to an open session of the user can change the user's Keycloak password.
+- **Add a page in account settings allowing users to change their Keycloak password**: adds a section to the account's "Security & Privacy" › "Login" tab. It does not ask for the current password (users signing in with Keycloak may not know it); changing the password asks for the sudo mode confirmation.
 - **Deactivate user's account on Keycloak when deleted on HumHub**: the Keycloak account is disabled (not deleted) and its Keycloak sessions are removed. The API admin user is never disabled.
 - **In admin, hide password fields in edit user form**: for administrators allowed to manage users.
 - **Hide username field in registration form**: the username sent by Keycloak is used without asking the user. If it is the user's email, it is replaced by a username generated from the first and last name.
