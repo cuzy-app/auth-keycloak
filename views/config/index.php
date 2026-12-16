@@ -113,6 +113,7 @@ $requirements = file_exists($requirementsFile) ? (include $module->basePath . '/
         <?php endif; ?>
 
         <?= $form->field($model, 'apiAuthMethod')->dropDownList($model->apiAuthMethodItems()) ?>
+        <?= $form->field($model, 'apiClientId') ?>
         <?= $form->field($model, 'apiUsername') ?>
         <?php // Same masking as the client secret above (see ConfigController::actionIndex()). ?>
         <?= $form->field($model, 'apiPassword')->textInput(['type' => 'password', 'autocomplete' => 'new-password']) ?>
@@ -134,11 +135,12 @@ $requirements = file_exists($requirementsFile) ? (include $module->basePath . '/
         <?php ActiveForm::end() ?>
 
         <?php
-        // The admin user fields are not used with the service account
+        // The admin user fields (and the client used with them) are not used with the service account
         $this->registerJs('
             (function () {
                 var $authMethod = $(' . json_encode('#' . Html::getInputId($model, 'apiAuthMethod')) . ');
                 var $userFields = $(' . json_encode(implode(',', [
+                    '.field-' . Html::getInputId($model, 'apiClientId'),
                     '.field-' . Html::getInputId($model, 'apiUsername'),
                     '.field-' . Html::getInputId($model, 'apiPassword'),
                 ])) . ');

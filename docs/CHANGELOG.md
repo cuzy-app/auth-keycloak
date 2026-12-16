@@ -1,12 +1,12 @@
 Changelog
 =========
 
-1.7.0 (Unreleased)
+1.8.0 (Unreleased)
 ------------------
 - Enh: Only the Keycloak auth client updates the Keycloak-managed attributes on sign in; other allowed auth clients only authenticate (HumHub 1.19.4+, humhub/humhub#8673)
 - Enh: Add an option to synchronize the users with Keycloak (`syncUsers`): every hour, HumHub accounts are created for new Keycloak users (without admin approval), updated (first name, last name and, depending on the settings, username and email), and deactivated if disabled or removed on Keycloak; also available as the console command `php yii auth-keycloak/sync-users` (and `auth-keycloak/list-users`)
 - Enh: Add an option for a read-only Keycloak API user (`apiReadOnly`): settings requiring write access to Keycloak are disabled
-- Enh: Add an option to access the Keycloak API with the service account of the client (`apiAuthMethod`, "client_credentials" grant) instead of an admin user, so that "Direct access grants" can stay disabled on the client
+- Enh: Add an option to access the Keycloak API with the service account of the client (`apiAuthMethod`, "client_credentials" grant) instead of an admin user, so that "Direct access grants" can stay disabled on the client (the "Keycloak API client ID" is only used with an admin user)
 - Enh: When creating a user from Keycloak, an already taken username gets a numeric suffix instead of failing
 - Enh: Add an attribute mapping setting (`attributeMapping`, one `humhub-profile-field=keycloak-attribute` per line): mapped profile fields are filled on account creation, updated on each sign in and by the users sync, and read-only on HumHub
 - Chg: The "Username mapper" setting is replaced by a `username=<claim>` line of the attribute mapping (default: `sub`); existing settings are migrated
@@ -33,16 +33,41 @@ Changelog
 - Fix: The groups sync failed with an uncaught exception when the members of a Keycloak group could not be retrieved (e.g. timeout)
 - Fix: The `show-user` console command did not find users by a Keycloak ID that is not a UUID (e.g. users of a user federation without import)
 - Enh: Add an option to adopt existing users with the users sync (`adoptExistingUsers`, for migrations): HumHub accounts of other user sources (e.g. local or LDAP) linked to an enabled Keycloak user, or having its email, are assigned to the Keycloak user source and updated from Keycloak; "only safe matches" uses only verified emails, adopts system administrators only if already linked to Keycloak and skips deactivated accounts, "Keycloak is trusted" also uses unverified emails, adopts system administrators by email and enables deactivated accounts
-- Fix: When the Keycloak API rejected the requests (e.g. HTTP 401 Unauthorized), the module settings showed "Authentication to Keycloak API succeeded!" and the API features still sent their requests
 - Fix: When Keycloak returned an invalid JSON response while listing users, groups or group members (e.g. truncated because Keycloak failed while sending it), the page was silently counted as one item without ID; the list now fails with an error logging the error Keycloak appended to the response (e.g. "Cannot parse the JSON" when the user federation fails), or else the JSON error and the end of the response
 - Fix: With a user federation (e.g. LDAP or Active Directory), Keycloak could fail while sending a users page going beyond the number of users of the realm (HTTP 200 response ending with "Cannot parse the JSON"), so that the users sync only retrieved the first pages: the last page is now limited to the number of users, and the users beyond it (e.g. of a user federation without import) are requested separately
 
-1.6.6 (Unreleased)
+1.7.1 (December 2, 2026)
+------------------------
+- Fix: A new password refused by Keycloak's password policy (account settings page) was logged as an error when Keycloak's messages were not in English
+
+1.7.0 (December 1, 2026)
+------------------------
+- Fix: The "Use the email sent by Keycloak only if it is verified on Keycloak" setting is now enabled by default, as an unverified email could be used to sign in to an existing HumHub account with the same email. Already configured installs keep their current behaviour (the previous value is stored by a migration)
+
+1.6.8 (November 30, 2026)
+--------------------
+- Fix: Recent Keycloak versions refused the API requests (HTTP 401), because the API token was requested with the sign-in client, which does not have the `kc-admin-api` client scope. The API token is now requested with Keycloak's `admin-cli` client by default, which can be changed with the new "Keycloak API client ID" setting
+
+1.6.7 (November 30, 2026)
+--------------------
+- Fix: The Keycloak API was considered connected (also on the module configuration page) when Keycloak refused the realm request, e.g. with HTTP 401
+- Enh: Keycloak API error logs include the HTTP status, the request method and path, and Keycloak's reason for an authentication error (`WWW-Authenticate` header)
+
+1.6.6 (November 25, 2026)
 ------------------
+**Security fix – please update.** With versions 1.6.0 to 1.6.5 (HumHub 1.19), a user signing in with Keycloak for the first time could land in another user's account, at each sign-in. This happened when their Keycloak user ID started with digits (e.g. `8c08488d-…`) and the HumHub account with that number as ID (here `8`) was a Keycloak account. If the "update email / username from Keycloak" options were enabled, the email or username of that account was replaced by the new user's.
+
+Accounts already affected are not repaired by the update, because the database does not record these sign-ins. To find them:
+- In the Keycloak admin console, list the users whose ID starts with a digit from 1 to 9, or with zeros followed by such a digit. Those who have a session or a sign-in event for the HumHub client, but no row in the HumHub `user_auth` table with `source = 'Keycloak'` and their ID as `source_id`, were signed in to the account whose ID is that leading number.
+- In HumHub, compare the email and username of each Keycloak account with the Keycloak user stored as `source_id` in `user_auth`: a difference points to an affected account. Also check the accounts linked to several Keycloak users: `SELECT user_id FROM user_auth WHERE source = 'Keycloak' GROUP BY user_id HAVING COUNT(*) > 1`.
+
+For each affected account, restore its email and username, remove the `user_auth` rows that are not its own, and review what was read or posted meanwhile. After the update, the other user gets an account of their own at the next sign-in (once the email of the affected account is restored).
+
 - Enh: The back-channel logout looks the session up through an index on the Keycloak session ID instead of scanning the authentication table
 - Enh: The groups full sync no longer loads every Keycloak user and every group member as full records; it works on ids only
 - Fix: Reviewed French, German, Spanish, Portuguese, Brazilian Portuguese, Italian and Dutch translations (wrong meanings, HumHub terminology, consistent wording and form of address); Traditional Chinese is now actually in Traditional Chinese and Norwegian Nynorsk in Nynorsk (they were copies of Simplified Chinese and Bokmål)
 - Enh: Automated code refactoring for HumHub 1.19 using Rector
+- Fix: Security: a new Keycloak user could be signed in to another user's account (see above). The user source ID is now `keycloak_source` instead of `Keycloak` (existing users are migrated), and an account already linked to another Keycloak user is no longer linked by email
 
 1.6.5 (October 21, 2026)
 ------------------

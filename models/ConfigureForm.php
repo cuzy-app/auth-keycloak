@@ -28,6 +28,10 @@ use yii\helpers\Url;
 class ConfigureForm extends Model
 {
     public const DEFAULT_TITLE = 'Connect with Keycloak';
+    /**
+     * Client created by Keycloak in every realm for its admin API
+     */
+    public const DEFAULT_API_CLIENT_ID = 'admin-cli';
 
     public const GROUP_SYNC_MODE_NONE = '';
     public const GROUP_SYNC_MODE_HH_TO_KC = 'hh2kc';
@@ -137,7 +141,7 @@ class ConfigureForm extends Model
     /**
      * @var bool
      */
-    public $trustOnlyVerifiedEmail = false;
+    public $trustOnlyVerifiedEmail = true;
     /**
      * @var bool
      */
@@ -166,6 +170,11 @@ class ConfigureForm extends Model
      * @var bool
      */
     public $disableKeycloakUserOnDelete = false;
+    /**
+     * Keycloak client used to get the API access token (with the API admin user's credentials)
+     * @var string
+     */
+    public $apiClientId = self::DEFAULT_API_CLIENT_ID;
     /**
      * @var string
      */
@@ -207,7 +216,7 @@ class ConfigureForm extends Model
     {
         return [
             [['clientId', 'clientSecret', 'realm', 'baseUrl'], 'required'],
-            [['clientId', 'clientSecret', 'baseUrl', 'title', 'realm', 'apiUsername', 'apiPassword'], 'string'],
+            [['clientId', 'clientSecret', 'baseUrl', 'title', 'realm', 'apiClientId', 'apiUsername', 'apiPassword'], 'string'],
             [['apiAuthMethod'], 'in', 'range' => [self::API_AUTH_METHOD_USER, self::API_AUTH_METHOD_SERVICE_ACCOUNT]],
             [['enabled', 'forceKeycloakAuth', 'hideRegistrationUsernameField', 'hideAdminUserEditPassword', 'trustOnlyVerifiedEmail', 'removeKeycloakSessionsAfterLogout', 'updateHumhubUsernameFromBrokerUsername', 'updatedBrokerUsernameFromHumhubUsername', 'updateHumhubEmailFromBrokerEmail', 'updatedBrokerEmailFromHumhubEmail', 'addChangePasswordFormToAccount', 'disableKeycloakUserOnDelete', 'apiReadOnly', 'syncUsers'], 'boolean'],
             [['adoptExistingUsers'], 'in', 'range' => array_keys($this->adoptExistingUsersItems())],
@@ -328,6 +337,7 @@ class ConfigureForm extends Model
         $this->addChangePasswordFormToAccount = (bool)$settings->get('addChangePasswordFormToAccount', $this->addChangePasswordFormToAccount);
         $this->disableKeycloakUserOnDelete = (bool)$settings->get('disableKeycloakUserOnDelete', $this->disableKeycloakUserOnDelete);
         $this->apiAuthMethod = $settings->get('apiAuthMethod', $this->apiAuthMethod);
+        $this->apiClientId = $settings->get('apiClientId') ?: self::DEFAULT_API_CLIENT_ID;
         $this->apiUsername = $settings->get('apiUsername', $this->apiUsername);
         $this->apiPassword = $settings->get('apiPassword', $this->apiPassword);
         $this->groupsSyncMode = $settings->get('groupsSyncMode', $this->groupsSyncMode);
@@ -365,6 +375,7 @@ class ConfigureForm extends Model
             'addChangePasswordFormToAccount' => Yii::t('AuthKeycloakModule.base', 'Add a page in account settings allowing users to change their Keycloak password'),
             'disableKeycloakUserOnDelete' => Yii::t('AuthKeycloakModule.base', 'Deactivate user\'s account on Keycloak when deleted on HumHub'),
             'apiAuthMethod' => Yii::t('AuthKeycloakModule.base', 'Keycloak API authentication'),
+            'apiClientId' => Yii::t('AuthKeycloakModule.base', 'Keycloak API client ID'),
             'apiUsername' => Yii::t('AuthKeycloakModule.base', 'Keycloak API admin username'),
             'apiPassword' => Yii::t('AuthKeycloakModule.base', 'Keycloak API admin password'),
             'groupsSyncMode' => Yii::t('AuthKeycloakModule.base', 'Groups sync'),
@@ -437,6 +448,11 @@ class ConfigureForm extends Model
                 'realmManagementClientRole' => '“realm-management”',
                 'serviceAccountsRolesTab' => '“Service accounts roles”',
                 'directAccessGrants' => '“Direct access grants”',
+            ]),
+            'apiClientId' => Yii::t('AuthKeycloakModule.base', 'Client used by HumHub to get its API access token with the admin user below. Keep {adminCliName}: Keycloak creates it in every realm for its admin API. If you enter another client, enable {directAccessGrants} on it and add the {kcAdminApiScope} client scope as a default scope (recent Keycloak versions refuse API tokens without it). If it is the client entered above, its client secret is used.', [
+                'adminCliName' => '“' . self::DEFAULT_API_CLIENT_ID . '”',
+                'directAccessGrants' => '“Direct access grants”',
+                'kcAdminApiScope' => '“kc-admin-api”',
             ]),
             'apiUsername' => Yii::t('AuthKeycloakModule.base', 'This admin user must be created in the same realm as the one entered in the {RealmName} field. If your realm is {masterRealmName}, just assign the {adminRoleName} role to this user. Otherwise, you need to add the {realmManagementClientRole} Client Role and assign all Roles. {MoreInformationHere}', [
                 'RealmName' => '“' . Yii::t('AuthKeycloakModule.base', 'Realm name') . '”',
@@ -537,6 +553,7 @@ class ConfigureForm extends Model
         $module->settings->set('hideAdminUserEditPassword', $this->hideAdminUserEditPassword);
         $module->settings->set('trustOnlyVerifiedEmail', $this->trustOnlyVerifiedEmail);
         $module->settings->set('apiAuthMethod', $this->apiAuthMethod);
+        $module->settings->set('apiClientId', trim((string)$this->apiClientId) ?: self::DEFAULT_API_CLIENT_ID);
         $module->settings->set('apiUsername', $this->apiUsername);
         $module->settings->set('apiPassword', $this->apiPassword);
         $module->settings->set('apiReadOnly', $this->apiReadOnly);

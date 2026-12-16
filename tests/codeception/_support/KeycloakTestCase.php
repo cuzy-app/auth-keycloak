@@ -39,6 +39,13 @@ abstract class KeycloakTestCase extends HumHubDbTestCase
         $this->configureModule();
     }
 
+    protected function tearDown(): void
+    {
+        // The unit suite runs without transactions: do not leave links to Keycloak users for the next test classes
+        Auth::deleteAll(['source' => Keycloak::DEFAULT_NAME]);
+        parent::tearDown();
+    }
+
     /**
      * @param array $settings module settings overriding the defaults
      */
@@ -51,6 +58,7 @@ abstract class KeycloakTestCase extends HumHubDbTestCase
             'clientId' => KeycloakTestServer::CLIENT_ID,
             'clientSecret' => KeycloakTestServer::CLIENT_SECRET,
             'apiAuthMethod' => ConfigureForm::API_AUTH_METHOD_SERVICE_ACCOUNT,
+            'apiClientId' => ConfigureForm::DEFAULT_API_CLIENT_ID,
             'apiUsername' => '',
             'attributeMapping' => '',
             'syncUsers' => false,

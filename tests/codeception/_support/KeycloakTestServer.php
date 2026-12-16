@@ -150,12 +150,20 @@ class KeycloakTestServer
 
         $clientUuid = self::getClientUuid(self::CLIENT_ID);
         $serviceAccountUser = self::request('GET', '/clients/' . $clientUuid . '/service-account-user');
+        self::grantApiRoles($serviceAccountUser['id']);
+    }
+
+    /**
+     * Assigns the roles of the `realm-management` client required by the module (e.g. to an API admin user)
+     */
+    public static function grantApiRoles(string $userId): void
+    {
         $realmManagementUuid = self::getClientUuid('realm-management');
         $roles = array_values(array_filter(
             self::request('GET', '/clients/' . $realmManagementUuid . '/roles'),
             static fn($role) => in_array($role['name'], ['manage-users', 'view-users', 'query-groups', 'view-realm'], true),
         ));
-        self::request('POST', '/users/' . $serviceAccountUser['id'] . '/role-mappings/clients/' . $realmManagementUuid, $roles);
+        self::request('POST', '/users/' . $userId . '/role-mappings/clients/' . $realmManagementUuid, $roles);
     }
 
     /**

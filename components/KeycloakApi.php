@@ -19,6 +19,8 @@ use humhub\modules\user\models\Auth;
 use humhub\modules\user\models\User;
 use Keycloak\Admin\KeycloakClient;
 use Keycloak\Admin\TokenStorages\RuntimeTokenStorage;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 use Yii;
 use yii\base\Component;
 
@@ -43,6 +45,10 @@ class KeycloakApi extends Component
      * @var array
      */
     public $realm;
+    /**
+     * Details of the last API response if it was an HTTP error (status, method, path, reason), added to the error logs
+     */
+    private ?string $lastHttpError = null;
 
     /**
      * @param int $groupKeycloakId
@@ -540,8 +546,10 @@ class KeycloakApi extends Component
         $tokenStorage = new RuntimeTokenStorage();
         $this->api = KeycloakClient::factory([
             'realm' => $config->realm,
-            'client_id' => $config->clientId,
-            'client_secret' => $config->clientSecret,
+            // The service account is the one of the sign-in client. With an API user, the secret belongs to the sign-in client:
+            // only send it when that client is also the API client
+            'client_id' => $config->isApiServiceAccount() ? $config->clientId : $config->apiClientId,
+            'client_secret' => $config->isApiServiceAccount() || $config->apiClientId === $config->clientId ? $config->clientSecret : null,
             'grant_type' => $config->isApiServiceAccount() ? 'client_credentials' : 'password',
             'username' => $config->apiUsername,
             'password' => $config->apiPassword,
@@ -552,7 +560,7 @@ class KeycloakApi extends Component
             'connect_timeout' => $module->apiConnectTimeout,
             'token_storage' => $tokenStorage,
             // Gets the access token with the timeouts above, before the library's own token middleware
-            'middlewares' => [new RefreshTokenWithTimeout($tokenStorage)],
+            'middlewares' => [new RefreshTokenWithTimeout($tokenStorage), $this->recordHttpErrorMiddleware()],
         ]);
         if ($config->realm !== 'master') {
             $this->api->setRealmName($config->realm);
@@ -564,9 +572,8 @@ class KeycloakApi extends Component
             Yii::error('Error trying to connect to Keycloak API: ' . $e, 'auth-keycloak');
             return;
         }
-
-        // HTTP errors (e.g. 401 Unauthorized) are not thrown by the library, but returned as the response
-        if ($this->hasError($realm, 'Error trying to connect to Keycloak API')) {
+        // Errors are returned as arrays (the library does not throw on HTTP errors): keep the API disconnected
+        if ($this->hasError($realm, 'Error trying to connect to Keycloak API (retrieving the realm "' . $config->realm . '")', true, null)) {
             return;
         }
         if (!isset($realm['realm'])) {
@@ -647,7 +654,9 @@ class KeycloakApi extends Component
             'id' => $userAuth->source_id,
             'value' => $newPassword,
         ]);
-        return $this->hasError($result, 'Error saving user\'s new password on Keycloak for user ID: ' . $user->id, true, 'Invalid password')
+        // A password refused by the realm's password policy is a user input error, not to be logged.
+        // Its error key (e.g. `invalidPasswordMinDigitsMessage`) is matched, as its description is translated
+        return $this->hasError($result, 'Error saving user\'s new password on Keycloak for user ID: ' . $user->id, true, 'invalidPassword')
             ? $result['error_description'] ?? false
             : true;
     }
@@ -913,14 +922,39 @@ class KeycloakApi extends Component
         }
         if (count($errors) > 0) {
             $errorMessage = implode(' | ', $errors);
-            if ($addErrorToLog && !str_contains($errorMessage, (string) $errorToIgnoreForLog)) {
+            if ($addErrorToLog && ($errorToIgnoreForLog === null || !str_contains($errorMessage, $errorToIgnoreForLog))) {
                 Yii::error(
-                    'Auth Keycloak module error' . ($message ? ': ' . $message : '') . '. Error message: ' . $errorMessage,
+                    'Auth Keycloak module error' . ($message ? ': ' . $message : '') . '. Error message: ' . $errorMessage
+                    . ($this->lastHttpError !== null ? '. Request: ' . $this->lastHttpError : ''),
                     'auth-keycloak',
                 );
             }
             return true;
         }
         return false;
+    }
+
+    /**
+     * Guzzle middleware keeping the details of the last HTTP error response, for the error logs.
+     * For a 401, the `WWW-Authenticate` header holds Keycloak's reason (e.g. "Token is not active").
+     * The Authorization header is never recorded.
+     */
+    private function recordHttpErrorMiddleware(): callable
+    {
+        return fn(callable $handler) => function (RequestInterface $request, array $options) use ($handler) {
+            // Reset first, so that a request failing without a response does not keep the previous error
+            $this->lastHttpError = null;
+            return $handler($request, $options)->then(function (ResponseInterface $response) use ($request) {
+                if ($response->getStatusCode() >= 400) {
+                    $this->lastHttpError = 'HTTP ' . $response->getStatusCode()
+                        . ' on ' . $request->getMethod() . ' ' . $request->getUri()->getPath();
+                    $authenticate = $response->getHeaderLine('WWW-Authenticate');
+                    if ($authenticate !== '') {
+                        $this->lastHttpError .= ' (WWW-Authenticate: ' . $authenticate . ')';
+                    }
+                }
+                return $response;
+            });
+        };
     }
 }

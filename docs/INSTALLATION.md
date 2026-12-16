@@ -70,22 +70,22 @@ In the module configuration, under "Advanced settings requiring access to the Ke
 
 ### Option B: admin user (username and password)
 
-The module gets its API tokens with the username and password of a Keycloak user (`password` grant).
+The module gets its API tokens with the username and password of a Keycloak user (`password` grant), through Keycloak's `admin-cli` client. Keycloak creates this client in every realm, with `Direct access grants` enabled: nothing needs to be changed on the HumHub client.
 
 On Keycloak:
 
-1. In the HumHub client, `Settings` tab -> `Capability config`: enable `Direct access grants`.
-2. `Users -> Add user` in the **same realm** as the one entered in the module configuration:
+1. `Users -> Add user` in the **same realm** as the one entered in the module configuration:
    - no required user actions
    - `Credentials` tab: set a password with `Temporary`: Off
-3. `Role mapping` tab -> `Assign role` -> `Filter by clients`: assign the roles of the `realm-management` client (see [Roles](#roles) below).
+2. `Role mapping` tab -> `Assign role` -> `Filter by clients`: assign the roles of the `realm-management` client (see [Roles](#roles) below).
 
 In the module configuration:
 
 - **Keycloak API authentication**: `Admin user (username and password)`
+- **Keycloak API client ID**: keep `admin-cli`. If you enter another client, enable `Direct access grants` on it and add the `kc-admin-api` client scope to its default client scopes (required by recent Keycloak versions). If it is the HumHub client, its client secret is used.
 - **Keycloak API admin username** and **password**
 
-Note: enabling `Direct access grants` on the client allows any user of the realm to get tokens for this client with their username and password only, bypassing the second factor of the browser login. If this matters, prefer option A, or restrict this flow to the API user with a dedicated `Direct Grant Flow` in the client's `Advanced -> Authentication flow overrides`.
+Note: if you use the HumHub client as API client, enabling `Direct access grants` on it allows any user of the realm to get tokens for this client with their username and password only, bypassing the second factor of the browser login. If this matters, prefer option A, or restrict this flow to the API user with a dedicated `Direct Grant Flow` in the client's `Advanced -> Authentication flow overrides`.
 
 ### Roles
 
@@ -115,11 +115,11 @@ curl -s -X POST "https://sso.example.com/realms/<realm>/protocol/openid-connect/
 
 # Option B: admin user
 curl -s -X POST "https://sso.example.com/realms/<realm>/protocol/openid-connect/token" \
-  -d grant_type=password -d client_id=<client-id> -d client_secret=<client-secret> \
+  -d grant_type=password -d client_id=admin-cli \
   -d username=<api-username> -d password=<api-password>
 ```
 
-The response must contain an `access_token`. The error `Client not allowed for direct access grants` (option B) means that `Direct access grants` is disabled on the client.
+The response must contain an `access_token`. The error `Client not allowed for direct access grants` (option B) means that `Direct access grants` is disabled on the API client.
 
 ## 5. Cron jobs
 
