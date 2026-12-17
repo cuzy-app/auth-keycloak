@@ -213,6 +213,40 @@ class KeycloakUserLookupTest extends HumHubDbTestCase
         $this->assertSame(self::VICTIM_ID, Auth::findOne(['source' => Keycloak::DEFAULT_NAME, 'source_id' => self::SUB_UNLINKED])?->user_id);
     }
 
+    public function testEmailInOtherCaseIsLinked(): void
+    {
+        $this->setKeycloakSource(self::VICTIM_ID);
+
+        $this->assertSame(self::VICTIM_ID, $this->createClient(self::SUB_UNLINKED, 'User2@Example.COM')->getUser()?->id);
+    }
+
+    /**
+     * The database collation treats the addresses as equal, but they may belong to different people
+     */
+    public function testLookalikeEmailIsNotLinked(): void
+    {
+        $this->setKeycloakSource(self::VICTIM_ID);
+        $userSource = UserSourceService::getCollection()->getUserSource(KeycloakUserSource::SOURCE_ID);
+
+        foreach (['user2@exämple.com', 'üser2@example.com'] as $email) {
+            $this->assertNull($this->createClient(self::SUB_UNLINKED, $email)->getUser());
+            $this->assertNull($userSource->findUser(['id' => self::SUB_UNLINKED, 'email' => $email]));
+        }
+        $this->assertNull(Auth::findOne(['source' => Keycloak::DEFAULT_NAME, 'source_id' => self::SUB_UNLINKED]));
+    }
+
+    /**
+     * The users sync adopts a user of another source only by the exact email (here: Keycloak trusted)
+     */
+    public function testLookalikeEmailIsNotAdopted(): void
+    {
+        $userSource = UserSourceService::getCollection()->getUserSource(KeycloakUserSource::SOURCE_ID);
+        $findAdoptionCandidate = new \ReflectionMethod(KeycloakUserSource::class, 'findAdoptionCandidate');
+
+        $this->assertSame(self::VICTIM_ID, $findAdoptionCandidate->invoke($userSource, ['id' => self::SUB_UNLINKED, 'email' => 'User2@Example.COM'], true)?->id);
+        $this->assertNull($findAdoptionCandidate->invoke($userSource, ['id' => self::SUB_UNLINKED, 'email' => 'user2@exämple.com'], true));
+    }
+
     public function testUserSourceIdDiffersFromAuthClientId(): void
     {
         $sourceId = UserSourceService::getCollection()->getUserSource(KeycloakUserSource::SOURCE_ID)->getId();

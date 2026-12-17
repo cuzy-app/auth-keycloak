@@ -12,6 +12,7 @@ namespace humhub\modules\authKeycloak\authclient;
 use humhub\modules\authKeycloak\models\AuthKeycloak;
 use humhub\modules\authKeycloak\models\ConfigureForm;
 use humhub\modules\authKeycloak\Module;
+use humhub\modules\authKeycloak\source\KeycloakUserSource;
 use humhub\modules\user\models\Auth;
 use humhub\modules\user\models\User;
 use humhub\modules\user\services\AuthClientUserService;
@@ -112,7 +113,11 @@ class Keycloak extends OpenIdConnect
 
         if (array_key_exists('email', $userAttributes)) {
             $userByEmail = User::findOne(['email' => $userAttributes['email']]);
-            if ($userByEmail !== null && $this->isUserSafeToLink($userByEmail, $userAttributes['id'] ?? null)) {
+            if (
+                $userByEmail !== null
+                && KeycloakUserSource::isSameEmail($userByEmail->email, $userAttributes['email'])
+                && $this->isUserSafeToLink($userByEmail, $userAttributes['id'] ?? null)
+            ) {
                 return $userByEmail;
             }
         }

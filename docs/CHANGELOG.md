@@ -1,6 +1,10 @@
 Changelog
 =========
 
+1.8.1 (Unreleased)
+------------------
+- Fix: Sign-in and users sync link an existing account only by the exact email, apart from upper and lower case, not by one the database only treats as equal (e.g. with accents)
+
 1.8.0 (December 16, 2026)
 -------------------------
 - Enh: Users sync option: HumHub accounts created, updated and deactivated hourly from Keycloak
