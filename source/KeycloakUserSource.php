@@ -417,6 +417,7 @@ class KeycloakUserSource extends BaseUserSource
         $user = User::findOne(['email' => $attributes['email'], 'user_source' => $this->getId()]);
         if (
             $user === null
+            || !self::isSameEmail($user->email, $attributes['email'])
             // Another Keycloak user is already linked to this account
             || Auth::find()->where(['source' => Keycloak::DEFAULT_NAME, 'user_id' => $user->id])->exists()
         ) {
@@ -425,6 +426,19 @@ class KeycloakUserSource extends BaseUserSource
 
         $this->addAuth($user, $attributes['id']);
         return $user;
+    }
+
+    /**
+     * Whether the email of a HumHub user found by the database is the email of the Keycloak user. The database
+     * collation also finds an address which only looks alike, e.g. user@exämple.com for user@example.com, and it
+     * may belong to someone else: only the case of ASCII letters may differ.
+     *
+     * @param string|null $found the email of the HumHub user found
+     * @param mixed $reported the email of the Keycloak user
+     */
+    public static function isSameEmail(?string $found, mixed $reported): bool
+    {
+        return $found !== null && is_string($reported) && strtolower($found) === strtolower($reported);
     }
 
     /**
@@ -461,6 +475,7 @@ class KeycloakUserSource extends BaseUserSource
         $user = User::findOne(['email' => $attributes['email']]);
         if (
             $user === null
+            || !self::isSameEmail($user->email, $attributes['email'])
             || !$this->isAdoptable($user, $isKeycloakTrusted)
             || Auth::find()->where(['source' => Keycloak::DEFAULT_NAME, 'user_id' => $user->id])->exists()
         ) {
