@@ -9,6 +9,7 @@
 
 namespace humhub\modules\authKeycloak\authclient;
 
+use humhub\modules\authKeycloak\helpers\IdentifierHelper;
 use humhub\modules\authKeycloak\models\AuthKeycloak;
 use humhub\modules\authKeycloak\models\ConfigureForm;
 use humhub\modules\authKeycloak\Module;
@@ -104,14 +105,14 @@ class Keycloak extends OpenIdConnect
         $userAttributes = $this->getUserAttributes();
 
         if (array_key_exists('id', $userAttributes)) {
-            $userAuth = Auth::findOne(['source' => self::DEFAULT_NAME, 'source_id' => $userAttributes['id']]);
+            $userAuth = IdentifierHelper::findAuth($userAttributes['id']);
             if ($userAuth !== null && $userAuth->user !== null) {
                 return $userAuth->user;
             }
         }
 
         if (array_key_exists('email', $userAttributes)) {
-            $userByEmail = User::findOne(['email' => $userAttributes['email']]);
+            $userByEmail = IdentifierHelper::findUserByEmail($userAttributes['email']);
             if ($userByEmail !== null && $this->isUserSafeToLink($userByEmail, $userAttributes['id'] ?? null)) {
                 return $userByEmail;
             }
@@ -191,10 +192,7 @@ class Keycloak extends OpenIdConnect
             return;
         }
 
-        $auth = AuthKeycloak::findOne([
-            'source' => self::DEFAULT_NAME,
-            'source_id' => $sourceId,
-        ]);
+        $auth = IdentifierHelper::findAuth($sourceId, AuthKeycloak::class);
 
         // Make sure authClient is not doubly assigned
         if ($auth !== null && $auth->user_id !== $user->id) {

@@ -11,10 +11,10 @@ namespace humhub\modules\authKeycloak\commands;
 
 use humhub\modules\authKeycloak\authclient\Keycloak;
 use humhub\modules\authKeycloak\components\KeycloakApi;
+use humhub\modules\authKeycloak\helpers\IdentifierHelper;
 use humhub\modules\authKeycloak\jobs\GroupsFullSync;
 use humhub\modules\authKeycloak\models\ConfigureForm;
 use humhub\modules\authKeycloak\source\KeycloakUserSource;
-use humhub\modules\user\models\Auth;
 use humhub\modules\user\models\User;
 use humhub\modules\user\services\UserSourceService;
 use Yii;
@@ -156,7 +156,7 @@ class KeycloakController extends Controller
 
         $rows = [];
         foreach ($keycloakUsers as $keycloakUser) {
-            $auth = Auth::findOne(['source' => Keycloak::DEFAULT_NAME, 'source_id' => (string)($keycloakUser['id'] ?? '')]);
+            $auth = IdentifierHelper::findAuth($keycloakUser['id'] ?? null);
             $rows[] = [
                 $keycloakUser['id'] ?? '---',
                 $keycloakUser['username'] ?? '---',
@@ -230,7 +230,7 @@ class KeycloakController extends Controller
             echo Table::widget(['headers' => ['Keycloak attribute', 'Value'], 'rows' => $rows]) . "\n";
         }
 
-        $auth = Auth::findOne(['source' => Keycloak::DEFAULT_NAME, 'source_id' => (string)$keycloakUser['id']]);
+        $auth = IdentifierHelper::findAuth($keycloakUser['id']);
         $humhubUser = $auth?->user;
         $attributes = $authClient->normalizeApiUserAttributes($keycloakUser);
         $managedAttributes = $humhubUser !== null ? (new UserSourceService($humhubUser))->getManagedAttributes() : [];

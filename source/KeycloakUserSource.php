@@ -11,6 +11,7 @@ namespace humhub\modules\authKeycloak\source;
 
 use humhub\modules\authKeycloak\authclient\Keycloak;
 use humhub\modules\authKeycloak\components\KeycloakApi;
+use humhub\modules\authKeycloak\helpers\IdentifierHelper;
 use humhub\modules\authKeycloak\models\ConfigureForm;
 use humhub\modules\authKeycloak\Module;
 use humhub\modules\user\models\Auth;
@@ -405,7 +406,7 @@ class KeycloakUserSource extends BaseUserSource
      */
     public function findUser(array $attributes): ?User
     {
-        $auth = Auth::findOne(['source' => Keycloak::DEFAULT_NAME, 'source_id' => (string)$attributes['id']]);
+        $auth = IdentifierHelper::findAuth($attributes['id']);
         if ($auth !== null && $auth->user !== null) {
             return $auth->user;
         }
@@ -414,7 +415,7 @@ class KeycloakUserSource extends BaseUserSource
         if (empty($attributes['email'])) {
             return null;
         }
-        $user = User::findOne(['email' => $attributes['email'], 'user_source' => $this->getId()]);
+        $user = IdentifierHelper::findUserByEmail($attributes['email'], ['user_source' => $this->getId()]);
         if (
             $user === null
             // Another Keycloak user is already linked to this account
@@ -458,7 +459,7 @@ class KeycloakUserSource extends BaseUserSource
         if (empty($attributes['email'])) {
             return null;
         }
-        $user = User::findOne(['email' => $attributes['email']]);
+        $user = IdentifierHelper::findUserByEmail($attributes['email']);
         if (
             $user === null
             || !$this->isAdoptable($user, $isKeycloakTrusted)
