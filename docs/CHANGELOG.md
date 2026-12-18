@@ -1,8 +1,8 @@
 Changelog
 =========
 
-1.8.1 (Unreleased)
-------------------
+1.8.1 (December 18, 2026)
+-------------------------
 - Fix: Sign-in and users sync only match a HumHub account with the exact email or Keycloak ID
 
 1.8.0 (December 16, 2026)
