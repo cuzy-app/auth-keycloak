@@ -17,6 +17,7 @@ use humhub\modules\user\models\User;
 use humhub\modules\user\services\AuthClientService;
 use humhub\modules\user\services\AutoMapResult;
 use humhub\modules\user\services\UserSourceService;
+use ReflectionMethod;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 
@@ -211,6 +212,92 @@ class KeycloakUserLookupTest extends HumHubDbTestCase
         $this->assertSame(AutoMapResult::Mapped, $service->autoMapToExistingUser());
         $this->assertSame(self::VICTIM_ID, $service->getUser()?->id);
         $this->assertSame(self::VICTIM_ID, Auth::findOne(['source' => Keycloak::DEFAULT_NAME, 'source_id' => self::SUB_UNLINKED])?->user_id);
+    }
+
+    /**
+     * Emails the database collation takes for the victim's
+     */
+    public static function lookalikeEmailProvider(): array
+    {
+        return [
+            'accent' => ['user2@exämple.com'],
+            'trailing space' => [self::VICTIM_EMAIL . ' '],
+        ];
+    }
+
+    /**
+     * @dataProvider lookalikeEmailProvider
+     */
+    public function testLookalikeEmailIsNotLinked(string $email): void
+    {
+        $this->setKeycloakSource(self::VICTIM_ID);
+        // The test only makes sense if the database finds the victim with this email
+        $this->assertSame(self::VICTIM_ID, User::findOne(['email' => $email])?->id);
+
+        $client = $this->createClient(self::SUB_UNLINKED, $email);
+        $service = new AuthClientService($client);
+
+        $this->assertNull($service->getUser());
+        $this->assertNotSame(AutoMapResult::Mapped, $service->autoMapToExistingUser());
+        $this->assertNull(Auth::findOne(['source' => Keycloak::DEFAULT_NAME, 'user_id' => self::VICTIM_ID]));
+    }
+
+    /**
+     * @dataProvider lookalikeEmailProvider
+     */
+    public function testLookalikeEmailIsNotLinkedNorAdoptedByTheUsersSync(string $email): void
+    {
+        /** @var KeycloakUserSource $userSource */
+        $userSource = UserSourceService::getCollection()->getUserSource(KeycloakUserSource::SOURCE_ID);
+        $attributes = ['id' => self::SUB_UNLINKED, 'email' => $email, 'email_verified' => true];
+
+        $this->setKeycloakSource(self::VICTIM_ID);
+        $this->assertNull($userSource->findUser($attributes));
+
+        User::updateAll(['user_source' => 'local'], ['id' => self::VICTIM_ID]);
+        $findAdoptionCandidate = new ReflectionMethod($userSource, 'findAdoptionCandidate');
+        $this->assertNull($findAdoptionCandidate->invoke($userSource, $attributes, true));
+
+        $this->assertNull(Auth::findOne(['source' => Keycloak::DEFAULT_NAME, 'user_id' => self::VICTIM_ID]));
+    }
+
+    public function testExactEmailIsStillLinkedByTheUsersSync(): void
+    {
+        /** @var KeycloakUserSource $userSource */
+        $userSource = UserSourceService::getCollection()->getUserSource(KeycloakUserSource::SOURCE_ID);
+        $this->setKeycloakSource(self::VICTIM_ID);
+
+        // Only the case of ASCII letters may differ
+        $this->assertSame(self::VICTIM_ID, $userSource->findUser(['id' => self::SUB_UNLINKED, 'email' => strtoupper(self::VICTIM_EMAIL)])?->id);
+    }
+
+    public function testLookalikeSubDoesNotFindNorUnlinkTheLinkedUser(): void
+    {
+        $this->createVictim();
+        $sub = self::SUB_EXISTING . ' ';
+        $this->assertSame(self::VICTIM_ID, Auth::findOne(['source' => Keycloak::DEFAULT_NAME, 'source_id' => $sub])?->user_id);
+
+        // An email no user has: an existing user would be linked by the core, which compares the sub exactly since 1.19.6
+        $client = $this->createClient($sub, 'lookalike-sub@example.com');
+        $this->assertNull($client->getUser());
+
+        // Linking another account to this sub keeps the victim's link
+        $client->createOrUpdateAuthRecord(User::findOne(['username' => 'User1']));
+        $this->assertVictimUntouched();
+    }
+
+    /**
+     * The whole sign-in of an account found by its email, with a sub only alike the victim's: the core links the
+     * account to that sub too (HumHub 1.19.6 compares it exactly)
+     */
+    public function testSignInWithLookalikeSubKeepsTheVictimLinked(): void
+    {
+        $this->createVictim();
+
+        $this->signIn($this->createClient(self::SUB_EXISTING . ' ', 'user1@example.com'));
+
+        $this->assertSame('User1', Yii::$app->user->identity?->username);
+        $this->assertVictimUntouched();
     }
 
     public function testUserSourceIdDiffersFromAuthClientId(): void
