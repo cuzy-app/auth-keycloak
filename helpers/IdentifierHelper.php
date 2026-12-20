@@ -10,6 +10,7 @@
 namespace humhub\modules\authKeycloak\helpers;
 
 use humhub\modules\authKeycloak\authclient\Keycloak;
+use humhub\modules\user\helpers\AuthHelper;
 use humhub\modules\user\models\Auth;
 use humhub\modules\user\models\User;
 
@@ -18,17 +19,13 @@ use humhub\modules\user\models\User;
  *
  * The database collation treats values as equal that differ in accents, character width or trailing spaces, so a
  * lookalike email would find another user's account. The found value is compared again with the searched one,
- * ignoring only the case of ASCII letters, as HumHub does since 1.19.6.
+ * ignoring only the case of ASCII letters (`AuthHelper::isSameIdentifier()`).
  */
 class IdentifierHelper
 {
     public static function isSame(?string $found, mixed $searched): bool
     {
-        if ($found === null || (!is_string($searched) && !is_int($searched))) {
-            return false;
-        }
-
-        return strtolower($found) === strtolower((string)$searched);
+        return AuthHelper::isSameIdentifier($found, $searched);
     }
 
     /**
