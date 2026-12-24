@@ -3,8 +3,11 @@ Changelog
 
 1.9.0 (Unreleased)
 ------------------
-- Enh: Compatibility with HumHub 1.20: the "Change password on Keycloak" form is a section of the account's "Security & Privacy" › "Login" tab (instead of a tab of the profile settings) and asks for the sudo mode confirmation, replacing the client secret or the API admin password in the configuration asks for the sudo mode confirmation, the configuration page uses a content card, Tabler icon on the sign-in button
-- Chg: Minimum HumHub version is 1.20
+- Chg: Requires HumHub 1.20
+- Enh: Compatibility with HumHub 1.20 (new look of the configuration page and of the sign-in button)
+- Chg: The "Change password on Keycloak" form moves to the account's "Security & Privacy" › "Login" tab
+- Enh: Changing the Keycloak password or replacing a secret of the configuration asks to confirm the identity
+- Fix: Uninstalling the module now removes all its data
 
 1.8.1 (December 18, 2026)
 -------------------------
